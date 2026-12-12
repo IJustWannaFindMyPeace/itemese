@@ -4,6 +4,7 @@
 !/assets/
 /assets/*
 !/assets/cover.svg
+!/assets/cover.png
 !/examples/
 /examples/*
 !/examples/decode.py

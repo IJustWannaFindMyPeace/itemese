@@ -1,4 +1,4 @@
-![Recite · 荐语 | Recommendation as Language Generation](assets/cover.svg)
+![Recite · 荐语 | Recommendations so good, even a devil may cry.](assets/cover.png)
 
 # Recite · 荐语
 
