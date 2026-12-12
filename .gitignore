@@ -3,8 +3,11 @@
 !/README.md
 !/assets/
 /assets/*
-!/assets/cover.svg
 !/assets/cover.png
+!/assets/architecture.svg
+!/catalog/
+/catalog/*
+!/catalog/industrial.csv
 !/examples/
 /examples/*
-!/examples/decode.py
+!/examples/catalog.py
