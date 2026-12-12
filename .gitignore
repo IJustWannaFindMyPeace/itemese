@@ -1,0 +1,9 @@
+/*
+!/.gitignore
+!/README.md
+!/assets/
+/assets/*
+!/assets/cover.svg
+!/examples/
+/examples/*
+!/examples/decode.py
