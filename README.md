@@ -1,10 +1,10 @@
-![Recite · 荐语 | Recommendations so good, even a devil may cry.](assets/cover.png)
+![Itemese · 物语 | Recommendations so good, even a devil may cry.](assets/cover.png)
 
-# Recite · 荐语
+# Itemese · 物语
 
-**以语义编码商品，以语言生成推荐。**
+**每件商品都是一个词，每段序列都讲述一个故事。**
 
-Recite 将下一件商品的推荐任务转化为序列生成。语言模型读取按时间排列的交互历史，逐段生成商品的语义 ID（Semantic ID，SID）。商品目录限定每一步的可选符号，模型负责给候选路径打分。
+Itemese 将下一件商品的推荐任务转化为序列生成。语言模型读取按时间排列的交互历史，逐段生成商品的语义 ID（Semantic ID，SID）。商品目录限定每一步的可选符号，模型负责给候选路径打分。
 
 [系统架构](#系统架构) · [快速开始](#快速开始) · [评测口径](#评测口径)
 
@@ -21,8 +21,8 @@ Recite 将下一件商品的推荐任务转化为序列生成。语言模型读�
 仓库提供 [Industrial 语义目录](catalog/industrial.csv) 和[查询工具](examples/catalog.py)。使用 Python 3.9+ 即可查看合法路径和编码碰撞，无需 GPU、模型权重或第三方依赖。当前公开示例只运行目录查询。
 
 ```bash
-git clone https://github.com/IJustWannaFindMyPeace/recite-rec.git
-cd recite-rec
+git clone https://github.com/IJustWannaFindMyPeace/itemese.git
+cd itemese
 python examples/catalog.py
 ```
 
@@ -48,7 +48,7 @@ python examples/catalog.py 1 16
 
 ## 评测口径
 
-Recite 分别在两个层面计算 HR 和 NDCG，截断位置为 5 和 10。
+Itemese 分别在两个层面计算 HR 和 NDCG，截断位置为 5 和 10。
 
 | 层面 | 排名方式 |
 | --- | --- |
