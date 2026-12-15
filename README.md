@@ -6,7 +6,7 @@
 
 Itemese 将下一件商品的推荐任务转化为序列生成。语言模型读取按时间排列的交互历史，逐段生成商品的语义 ID（Semantic ID，SID）。商品目录限定每一步的可选符号，模型负责给候选路径打分。
 
-[系统架构](#系统架构) · [快速开始](#快速开始) · [评测口径](#评测口径)
+[系统架构](#系统架构) · [数据集](#数据集) · [快速开始](#快速开始) · [评测口径](#评测口径)
 
 ## 系统架构
 
@@ -16,9 +16,19 @@ Itemese 将下一件商品的推荐任务转化为序列生成。语言模型读
 - **推荐学习**　混合监督微调结合下一商品预测、标题与 SID 双向转换、下一商品标题生成。强化学习阶段使用 GRPO，根据命中情况和候选排名调整生成策略。
 - **约束解码**　束搜索保留多条候选路径。每生成一段，模型只能沿目录中已有的前缀继续，直到得到完整 SID。
 
+## 数据集
+
+使用 [Amazon Review Data (2018)](https://cseweb.ucsd.edu/~jmcauley/datasets/amazon_v2/) 的 Industrial and Scientific 类目，根据用户的评论历史预测下一件商品。
+
+| 用户 | 商品 | 交互记录 | 预测样本 |
+|---:|---:|---:|---:|
+| 7,694 | 3,686 | 53,018 | 45,324 |
+
+[数据处理与切分](docs/dataset.md) · [复现预处理](preprocessing/README.md)
+
 ## 快速开始
 
-仓库提供 [Industrial 语义目录](catalog/industrial.csv) 和[查询工具](examples/catalog.py)。使用 Python 3.9+ 即可查看合法路径和编码碰撞，无需 GPU、模型权重或第三方依赖。当前公开示例只运行目录查询。
+仓库提供 [Industrial 语义目录](catalog/industrial.csv) 和[查询工具](examples/catalog.py)。使用 Python 3.9+ 即可查看合法路径和编码碰撞，无需 GPU、模型权重或第三方依赖。公开目录仅包含三级编码和对应商品数量。
 
 ```bash
 git clone https://github.com/IJustWannaFindMyPeace/itemese.git
@@ -56,5 +66,3 @@ Itemese 分别在两个层面计算 HR 和 NDCG，截断位置为 5 和 10。
 | 商品 | 按 SID 排名展开商品，同一编码内按商品 ID 数值升序排列，再查找目标商品的名次 |
 
 共享编码会让两种排名出现差异。即使目标 SID 排在第一位，对应的具体商品也可能排在第二位。
-
-目录基于 [Amazon Review Data (2018)](https://cseweb.ucsd.edu/~jmcauley/datasets/amazon_v2/) 的 Industrial and Scientific 类目构建。公开文件仅包含三级编码及各编码对应的商品数量。

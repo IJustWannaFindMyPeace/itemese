@@ -11,3 +11,11 @@
 !/examples/
 /examples/*
 !/examples/catalog.py
+!/docs/
+/docs/*
+!/docs/dataset.md
+!/preprocessing/
+/preprocessing/*
+!/preprocessing/prepare.py
+!/preprocessing/README.md
+!/preprocessing/test_prepare.py
