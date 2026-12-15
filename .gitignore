@@ -19,3 +19,8 @@
 !/preprocessing/prepare.py
 !/preprocessing/README.md
 !/preprocessing/test_prepare.py
+!/evaluation/
+/evaluation/*
+!/evaluation/ranking.py
+!/evaluation/test_ranking.py
+!/evaluation/README.md

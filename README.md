@@ -66,3 +66,11 @@ Itemese 分别在两个层面计算 HR 和 NDCG，截断位置为 5 和 10。
 | 商品 | 按 SID 排名展开商品，同一编码内按商品 ID 数值升序排列，再查找目标商品的名次 |
 
 共享编码会让两种排名出现差异。即使目标 SID 排在第一位，对应的具体商品也可能排在第二位。
+
+[评测公式与输入格式](evaluation/README.md) · [评测代码](evaluation/ranking.py)
+
+用一条合成样本查看共享编码如何影响前五名的命中结果。
+
+```bash
+python evaluation/ranking.py --demo
+```
