@@ -105,12 +105,12 @@ def build(reviews, metadata, out, index=None, allow_unverified=False):
     for split, lo, hi in zip(("train", "valid", "test"), cuts, cuts[1:]):
         with (out / f"{split}.csv").open("w", newline="", encoding="utf-8") as stream:
             writer = csv.writer(stream)
-            writer.writerow(fields)
-            for _, user, hist, target in samples[lo:hi]:
+            writer.writerow(fields + ["sample_id"])
+            for position, (_, user, hist, target) in enumerate(samples[lo:hi], 1):
                 row = [user, [names[i] for i in hist], names[target], hist, target]
                 if index:
                     row.extend([[codes[i] for i in hist], codes[target]])
-                writer.writerow(row)
+                writer.writerow(row + [f"{split}-{position}"])
         print(split, hi - lo)
 
 

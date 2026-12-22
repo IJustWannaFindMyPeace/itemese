@@ -21,6 +21,8 @@ python preprocessing/prepare.py --reviews data/raw/Industrial_and_Scientific_5.j
 
 使用[编码流程](../encoding/README.md)生成索引后，在新的输出目录重新运行预处理，追加参数 `--index path/to/index.json`。索引以商品编号字符串为键，以三级 SID 符号数组为值。脚本会追加 history_item_sid 和 item_sid。仓库的汇总目录没有逐件商品的映射，不能用作索引。
 
+每条样本的 `sample_id` 由集合名和从 1 开始的集合内序号组成，例如 `valid-1`。编号只在同一版数据切分内有效。预测时随样本保留该字段，不送入模型。
+
 同目录的 `index.meta.json` 记录索引内容和商品编号至 ASIN 顺序的校验值。仅当手动核实旧索引且缺少该文件时，追加 `--allow-unverified`。已有校验文件不匹配时始终拒绝写入。
 
 运行边界测试：

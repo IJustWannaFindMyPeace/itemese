@@ -31,7 +31,14 @@ def evaluate(index, targets, predictions, width=50, cutoffs=(5, 10)):
         group.sort()
 
     ranks = {"sid": [], "item": []}
+    seen = set()
     for i, (target, row) in enumerate(zip(targets, predictions), 1):
+        sample = target.get("sample_id")
+        if not isinstance(sample, str) or not sample.strip() or sample in seen:
+            raise ValueError(f"Missing or duplicate sample_id at row {i}")
+        if row.get("sample_id") != sample:
+            raise ValueError(f"Prediction sample_id mismatch at row {i}")
+        seen.add(sample)
         item = int(target["item_id"])
         sid = target["item_sid"].strip()
         if codes.get(item) != sid or row["output"].strip() != sid:
@@ -55,8 +62,8 @@ def demo():
     index = {str(i): ["<a_0>", "<b_0>", f"<c_{i}>"] for i in range(1, 11)}
     index["20"] = index["10"]
     order = ["".join(index[str(i)]) for i in (1, 2, 3, 4, 10, 5, 6, 7, 8, 9)]
-    return evaluate(index, [{"item_id": 20, "item_sid": order[4]}],
-                    [{"output": order[4], "predict": order}], width=10)
+    return evaluate(index, [{"sample_id": "valid-1", "item_id": 20, "item_sid": order[4]}],
+                    [{"sample_id": "valid-1", "output": order[4], "predict": order}], width=10)
 
 
 if __name__ == "__main__":

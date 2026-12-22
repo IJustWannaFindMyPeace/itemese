@@ -38,11 +38,11 @@ python evaluation/ranking.py --index index.json --targets valid.csv --prediction
 ```
 
 - index.json 将商品编号字符串映射到三个 SID 符号组成的数组，例如 `{"20":["<a_0>","<b_0>","<c_10>"]}`。请提供完整的商品映射，汇总目录无法用于商品级评测。
-- valid.csv 至少包含 item_id 和 item_sid 两列，可由[预处理脚本](../preprocessing/README.md)传入索引后生成。
+- valid.csv 至少包含 `sample_id`、`item_id` 和 `item_sid` 三列，可由[预处理脚本](../preprocessing/README.md)传入索引后生成。
 - predictions.json 是与 CSV 逐行对应的数组。每个对象的 output 是目标 SID 字符串，predict 是按模型排名从高到低排列的 SID 字符串数组。目标仅用于计分。
 - 每行默认要求 50 个互不重复的合法 SID。可用 --width 指定其他候选数，至少为 10。计分位置固定为 5 和 10。
 
-脚本检查行数、目标 SID、商品映射和候选合法性。相同目标 SID 的样本若被调换，仅凭目标无法发现，请在生成预测时保留原始行序。
+每个预测对象还须原样保留输入样本的 `sample_id`。脚本检查编号唯一性和逐行对应关系，再核对目标 SID、商品映射和候选合法性。旧预测缺少编号时，请从原始推理记录恢复对应关系或重新生成预测，不能按输出行号事后补号。
 
 ## 验证实现
 
