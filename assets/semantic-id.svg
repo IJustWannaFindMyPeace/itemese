@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 480" role="img" aria-labelledby="title desc">
+<title id="title">商品 2909 的语义编码</title>
+<desc id="desc">标题和描述经文本模型及平均池化得到 2560 维向量，压缩后依次量化，三层分别选出 59、16、129。导出时仅为碰撞商品重新选择第三段。</desc>
+<defs>
+  <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#99afd1"/></marker>
+  <style>
+    text {font-family:Arial,"Microsoft YaHei",sans-serif;fill:#f4f7fc;font-size:22px}
+    .sub {font-size:17px;fill:#b4c9e6}
+    .tag {font-size:16px;letter-spacing:1px;fill:#ff8997;font-weight:bold}
+    .arrow {fill:none;stroke:#99afd1;stroke-width:2.5;marker-end:url(#tip)}
+    .code {font-family:monospace;font-size:25px;fill:#ffabb5;font-weight:bold}
+  </style>
+</defs>
+<rect width="1160" height="480" rx="20" fill="#101722"/>
+<text class="tag" x="36" y="45">ITEM 2909</text>
+<text x="36" y="83" font-weight="bold">银色 PLA 耗材</text>
+<text x="36" y="113" class="sub">标题 + 描述</text>
+<g text-anchor="middle">
+  <g fill="#1d2a3d" stroke="#344966">
+    <rect x="278" y="28" width="240" height="94" rx="10"/>
+    <rect x="586" y="28" width="208" height="94" rx="10"/>
+    <rect x="862" y="28" width="260" height="94" rx="10"/>
+  </g>
+  <text x="398" y="69">上下文编码</text><text x="398" y="98" class="sub">Qwen3-Embedding-4B</text>
+  <text x="690" y="69">平均池化</text><text x="690" y="98" class="sub">2,560 维商品向量</text>
+  <text x="992" y="69">RQ-VAE 编码器</text><text x="992" y="98" class="sub">32 维隐向量</text>
+  <path class="arrow" d="M209 75H266"/><path class="arrow" d="M530 75H574"/><path class="arrow" d="M806 75H850"/>
+  <path class="arrow" d="M992 132V159H161V192"/>
+  <g fill="#1d2a3d" stroke="#344966">
+    <rect x="36" y="202" width="250" height="72" rx="10"/>
+    <rect x="455" y="202" width="250" height="72" rx="10"/>
+    <rect x="874" y="202" width="250" height="72" rx="10"/>
+  </g>
+  <text x="161" y="246">码本 1 · 选中 59</text><text x="580" y="246">码本 2 · 选中 16</text><text x="999" y="246">码本 3 · 选中 129</text>
+  <text x="371" y="226" class="sub">第一层残差</text><text x="790" y="226" class="sub">第二层残差</text>
+  <path class="arrow" d="M299 241H442"/><path class="arrow" d="M718 241H861"/>
+  <path class="arrow" d="M161 283V310"/><path class="arrow" d="M580 283V310"/><path class="arrow" d="M999 283V310"/>
+  <text class="code" x="161" y="345">&lt;a_59&gt;</text><text class="code" x="580" y="345">&lt;b_16&gt;</text><text class="code" x="999" y="345">&lt;c_129&gt;</text>
+</g>
+<path d="M36 373H1124" stroke="#344966"/>
+<text x="36" y="422" font-weight="bold">导出目录</text>
+<text x="193" y="411" class="sub">三段完全相同的商品由 Sinkhorn 重新分配第三段。</text>
+<text x="193" y="441" class="sub">商品 2909 没有发生碰撞，保留原编码。</text>
+<text x="1122" y="427" text-anchor="end" class="code">&lt;a_59&gt;&lt;b_16&gt;&lt;c_129&gt;</text>
+</svg>

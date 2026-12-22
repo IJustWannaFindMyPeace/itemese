@@ -2,33 +2,15 @@
 
 # Itemese · 物语
 
-**每件商品都是一个词，每段序列都讲述一个故事。**
+**让商品拥有自己的语言。**
 
-Itemese 将下一件商品的推荐任务转化为序列生成。语言模型读取按时间排列的交互历史，逐段生成商品的语义 ID（Semantic ID，SID）。商品目录限定每一步的可选符号，模型负责给候选路径打分。
+Itemese 根据用户的交互历史，逐段生成下一件商品的语义 ID（Semantic ID，SID）。相似商品可以共享编码前缀，商品目录限定每一步可选的 token。模型为这些路径打分，生成推荐列表。
 
-[系统架构](#系统架构) · [数据集](#数据集) · [快速开始](#快速开始) · [评测口径](#评测口径)
+[快速体验](#快速体验) · [系统架构](#系统架构) · [商品编码](docs/semantic-id.md) · [复现指南](encoding/README.md) · [评测](evaluation/README.md)
 
-## 系统架构
+## 快速体验
 
-![商品文本经编码和量化形成 SID 目录。模型从历史序列学习，在目录约束下生成候选并映射回商品。](assets/architecture.svg)
-
-- **商品表示**　Qwen3-Embedding-4B 编码商品标题和描述，残差量化自编码器（RQ-VAE）将向量压缩为三段离散编码。
-- **推荐学习**　混合监督微调结合下一商品预测、标题与 SID 双向转换、下一商品标题生成。强化学习阶段使用 GRPO，根据命中情况和候选排名调整生成策略。
-- **约束解码**　束搜索保留多条候选路径。每生成一段，模型只能沿目录中已有的前缀继续，直到得到完整 SID。
-
-## 数据集
-
-使用 [Amazon Review Data (2018)](https://cseweb.ucsd.edu/~jmcauley/datasets/amazon_v2/) 的 Industrial and Scientific 类目，根据用户的评论历史预测下一件商品。
-
-| 用户 | 商品 | 交互记录 | 预测样本 |
-|---:|---:|---:|---:|
-| 7,694 | 3,686 | 53,018 | 45,324 |
-
-[数据处理与切分](docs/dataset.md) · [复现预处理](preprocessing/README.md)
-
-## 快速开始
-
-仓库提供 [Industrial 语义目录](catalog/industrial.csv) 和[查询工具](examples/catalog.py)。使用 Python 3.9+ 即可查看合法路径和编码碰撞，无需 GPU、模型权重或第三方依赖。公开目录仅包含三级编码和对应商品数量。
+用 Python 3.9+ 探索 Industrial 商品目录，无需模型权重、GPU 或第三方依赖。
 
 ```bash
 git clone https://github.com/IJustWannaFindMyPeace/itemese.git
@@ -42,35 +24,26 @@ Unique SIDs: 3678
 Shared SIDs: 8
 ```
 
-**查询下一段。** 已生成 `<a_1><b_16>` 时，第三段有哪些合法选择？
+[查询合法的下一段编码，查看商品如何共享 SID →](examples/README.md)
 
-```bash
-python examples/catalog.py 1 16
-```
+## 系统架构
 
-```text
-<c_126> <c_202> <c_245>
-```
+![商品文本经残差量化形成 SID 目录。模型学习用户行为，在目录约束下生成候选并映射回商品。](assets/architecture.svg)
 
-输出按编号排序。实际推荐时，候选的顺序由模型结合用户历史计算。
+- **商品表示**　Qwen3-Embedding-4B 将标题与描述编码为向量。RQ-VAE 生成三段 SID，Sinkhorn 为重码商品重新分配第三段。
+- **推荐学习**　Qwen2.5-1.5B-Instruct 通过多任务监督微调学习下一商品预测与商品语义对齐，再通过 GRPO 优化推荐策略。
+- **推荐生成**　束搜索沿目录中的合法前缀生成候选 SID。候选映射回商品后，按商品排名截取前 K 件。
 
-**查询完整编码。** 运行 `python examples/catalog.py 83 81 0` 会返回 `Matching items: 2`，即两件商品共享同一个 SID。
+当前仓库提供数据处理、商品向量化、码本训练、SID 导出、推荐模型词表扩展和离线计分代码。推荐模型的微调、强化学习和推荐生成脚本尚未公开。
 
-## 评测口径
+## 数据与评测
 
-Itemese 分别在两个层面计算 HR 和 NDCG，截断位置为 5 和 10。
+使用 [Amazon Review Data (2018)](https://cseweb.ucsd.edu/~jmcauley/datasets/amazon_v2/) 的 Industrial and Scientific 类目。每条评论记作一次交互，按评论日期构建下一商品预测任务。
 
-| 层面 | 排名方式 |
-| --- | --- |
-| SID | 在生成的编码序列中查找目标 SID 的名次 |
-| 商品 | 按 SID 排名展开商品，同一编码内按商品 ID 数值升序排列，再查找目标商品的名次 |
+| 用户 | 商品 | 交互记录 | 预测样本 |
+|---:|---:|---:|---:|
+| 7,694 | 3,686 | 53,018 | 45,324 |
 
-共享编码会让两种排名出现差异。即使目标 SID 排在第一位，对应的具体商品也可能排在第二位。
+主要指标为商品级 HR@5、HR@10、NDCG@5 和 NDCG@10。同时计算 SID 级指标，用于检查编码碰撞对排名的影响。
 
-[评测公式与输入格式](evaluation/README.md) · [评测代码](evaluation/ranking.py)
-
-用一条合成样本查看共享编码如何影响前五名的命中结果。
-
-```bash
-python evaluation/ranking.py --demo
-```
+[数据处理与切分](docs/dataset.md) · [预处理](preprocessing/README.md) · [词表扩展](modeling/README.md) · [评测公式与输入格式](evaluation/README.md)

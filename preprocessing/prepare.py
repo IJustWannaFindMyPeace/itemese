@@ -9,6 +9,11 @@ from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+if __package__:
+    from .identity import load_index
+else:
+    from identity import load_index
+
 ZONE = timezone(timedelta(hours=8))
 START = datetime(1996, 10, 1, tzinfo=ZONE).timestamp()
 END = datetime(2018, 10, 1, tzinfo=ZONE).timestamp()
@@ -70,7 +75,7 @@ def sequences(events):
     return ids, samples, len(grouped)
 
 
-def build(reviews, metadata, out, index=None):
+def build(reviews, metadata, out, index=None, allow_unverified=False):
     events = [(r["reviewerID"], r["asin"], int(r["unixReviewTime"]))
               for r in records(reviews)]
     titles, descriptions = catalog(metadata, {a for _, a, _ in events})
@@ -82,7 +87,7 @@ def build(reviews, metadata, out, index=None):
     names = list(map(titles.get, ids))
     fields = ["user_id", "history_item_title", "item_title", "history_item_id", "item_id"]
     if index:
-        mapping = json.loads(index.read_bytes())
+        mapping = load_index(index, ids, allow_unverified)
         codes = ["".join(mapping[str(i)]) for i in range(len(ids))]
         fields += ["history_item_sid", "item_sid"]
 
@@ -114,4 +119,6 @@ if __name__ == "__main__":
     for name in ("reviews", "metadata", "out"):
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--index", type=Path, help="Optional item ID to SID token array JSON")
+    parser.add_argument("--allow-unverified", action="store_true",
+                        help="Allow a legacy index without a catalog manifest")
     build(**vars(parser.parse_args()))
