@@ -50,6 +50,8 @@ Shared SIDs: 8
 
 **语义对齐**　在 Industrial 的 4,532 条验证样本上，固定 RQ-VAE 商品编码，加入三项语义对齐任务后，SFT 模型的商品级 HR@5 从 **6.02% 提高到 11.54%**，相对提升 **91.6%**。[查看四项指标与对照条件 →](docs/recommendation.md#语义对齐的验证结果)
 
+**强化学习**　在同一验证集上，从混合 SFT 模型出发，采用 Ranking 奖励进行两轮 GRPO 训练后，商品级 **NDCG@5 相对提升 10.2%**，前五命中从 523 条增至 563 条。[查看推荐指标与排名变化 →](docs/grpo.md#grpo-的验证结果)
+
 **商品量化**　在三种混合监督微调方案中， RQ-VAE 方案取得最高的 HR@5（11.54%），RQ-K-means 方案取得最高的 HR@10（14.37%）。容量约束让码本使用更均衡，但这组模型的四项推荐指标均低于普通 RQ-K-means。[查看验证结果与评测条件 →](docs/quantization.md#商品级推荐效果)
 
 [数据处理与切分](docs/dataset.md) · [预处理](preprocessing/README.md) · [词表扩展](modeling/README.md) · [评测公式与输入格式](evaluation/README.md)
