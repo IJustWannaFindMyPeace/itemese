@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 544" role="img" aria-labelledby="title">
+<title id="title">Itemese · GRPO 从候选生成到参数更新</title>
+<rect width="1160" height="544" rx="20" fill="#101722"/>
+<g font-family="Arial, 'Microsoft YaHei', sans-serif" text-anchor="middle">
+<g text-anchor="start" font-weight="bold"><text x="32" y="61" fill="#ff6471" font-size="15" letter-spacing="1">01 / GENERATE</text><text x="32" y="95" fill="white" font-size="23">生成候选</text></g>
+<g text-anchor="start" font-weight="bold"><text x="32" y="195" fill="#ff6471" font-size="15" letter-spacing="1">02 / SCORE</text><text x="32" y="229" fill="white" font-size="23">奖励与概率</text></g>
+<g text-anchor="start" font-weight="bold"><text x="32" y="329" fill="#ff6471" font-size="15" letter-spacing="1">03 / LOSS</text><text x="32" y="363" fill="white" font-size="23">计算损失</text></g>
+<g text-anchor="start" font-weight="bold"><text x="32" y="463" fill="#ff6471" font-size="15" letter-spacing="1">04 / UPDATE</text><text x="32" y="497" fill="white" font-size="23">更新策略</text></g>
+<g transform="translate(215 28)"><rect width="922" height="92" rx="10" fill="#1d2a3d" stroke="#344966"/><text x="461" y="37" font-size="21" font-weight="bold" fill="#fff">当前模型根据提示词生成 16 个候选 SID</text><text x="461" y="68" font-size="17" fill="#b4c9e6">前缀约束与束搜索 · 生成时不提供目标 SID</text></g>
+<g transform="translate(215 162)"><rect width="290" height="92" rx="10" fill="#1d2a3d" stroke="#344966"/><text x="145" y="37" font-size="21" font-weight="bold" fill="#fff">对照目标 SID 打分</text><text x="145" y="68" font-size="17" fill="#b4c9e6">ACC 或 Ranking → 组内优势</text></g>
+<g transform="translate(531 162)"><rect width="290" height="92" rx="10" fill="#1d2a3d" stroke="#344966"/><text x="145" y="37" font-size="21" font-weight="bold" fill="#fff">当前模型重新前向计算</text><text x="145" y="68" font-size="17" fill="#b4c9e6">提示词 + 候选 → 对数概率 ℓ</text></g>
+<g transform="translate(847 162)"><rect width="290" height="92" rx="10" fill="#1d2a3d" stroke="#344966"/><text x="145" y="37" font-size="21" font-weight="bold" fill="#fff">参考模型前向计算</text><text x="145" y="68" font-size="17" fill="#b4c9e6">相同输入 → 参考对数概率</text></g>
+<g transform="translate(215 296)"><rect width="448" height="92" rx="10" fill="#1d2a3d" stroke="#344966"/><text x="224" y="37" font-size="21" font-weight="bold" fill="#fff">策略损失</text><text x="224" y="68" font-size="17" fill="#b4c9e6">候选优势与当前模型的对数概率</text></g>
+<g transform="translate(689 296)"><rect width="448" height="92" rx="10" fill="#1d2a3d" stroke="#344966"/><text x="224" y="37" font-size="21" font-weight="bold" fill="#fff">KL 惩罚</text><text x="224" y="68" font-size="17" fill="#b4c9e6">当前模型与参考模型的对数概率</text></g>
+<g transform="translate(215 430)"><rect width="922" height="86" rx="10" fill="#1d2a3d" stroke="#344966"/><text x="461" y="37" font-size="21" font-weight="bold" fill="#fff">总损失 = 策略损失 + 0.001 × KL 惩罚</text><text x="461" y="68" font-size="17" fill="#b4c9e6">先在候选内平均，再对候选和组取平均 · 优化器只更新当前模型</text></g>
+<path d="M360 120v19H360v18m-6-7 6 7 6-7" stroke="#9eb5d3" stroke-width="2.4" fill="none"/>
+<path d="M676 120v19H676v18m-6-7 6 7 6-7" stroke="#9eb5d3" stroke-width="2.4" fill="none"/>
+<path d="M992 120v19H992v18m-6-7 6 7 6-7" stroke="#9eb5d3" stroke-width="2.4" fill="none"/>
+<path d="M360 254v19H360v18m-6-7 6 7 6-7" stroke="#9eb5d3" stroke-width="2.4" fill="none"/>
+<path d="M676 254v19H590v18m-6-7 6 7 6-7" stroke="#9eb5d3" stroke-width="2.4" fill="none"/>
+<path d="M676 254v19H762v18m-6-7 6 7 6-7" stroke="#9eb5d3" stroke-width="2.4" fill="none"/>
+<path d="M992 254v19H992v18m-6-7 6 7 6-7" stroke="#9eb5d3" stroke-width="2.4" fill="none"/>
+<path d="M439 388v19H439v18m-6-7 6 7 6-7" stroke="#9eb5d3" stroke-width="2.4" fill="none"/>
+<path d="M913 388v19H913v18m-6-7 6 7 6-7" stroke="#9eb5d3" stroke-width="2.4" fill="none"/>
+</g></svg>
