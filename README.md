@@ -48,6 +48,8 @@ Shared SIDs: 8
 
 主要指标为商品级 HR@5、HR@10、NDCG@5 和 NDCG@10。同时计算 SID 级指标，用于检查编码碰撞对排名的影响。
 
-在 4,532 条验证样本上，混合监督微调后的 RQ-VAE 方案取得最高的 HR@5（11.54%），RQ-K-means 方案取得最高的 HR@10（14.37%）。容量约束让码本使用更均衡，但这组模型的四项推荐指标均低于普通 RQ-K-means。[查看验证结果与评测条件 →](docs/quantization.md#商品级推荐效果)
+**语义对齐**　在 Industrial 的 4,532 条验证样本上，固定 RQ-VAE 商品编码，加入三项语义对齐任务后，SFT 模型的商品级 HR@5 从 **6.02% 提高到 11.54%**，相对提升 **91.6%**。[查看四项指标与对照条件 →](docs/recommendation.md#语义对齐的验证结果)
+
+**商品量化**　在三种混合监督微调方案中， RQ-VAE 方案取得最高的 HR@5（11.54%），RQ-K-means 方案取得最高的 HR@10（14.37%）。容量约束让码本使用更均衡，但这组模型的四项推荐指标均低于普通 RQ-K-means。[查看验证结果与评测条件 →](docs/quantization.md#商品级推荐效果)
 
 [数据处理与切分](docs/dataset.md) · [预处理](preprocessing/README.md) · [词表扩展](modeling/README.md) · [评测公式与输入格式](evaluation/README.md)
