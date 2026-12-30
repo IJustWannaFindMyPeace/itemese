@@ -34,7 +34,7 @@ Shared SIDs: 8
 - **推荐学习**　Qwen2.5-1.5B-Instruct 通过多任务监督微调学习下一商品预测与商品语义对齐，再通过 GRPO 优化推荐策略。
 - **推荐生成**　束搜索沿目录中的合法前缀生成候选 SID。候选映射回商品后，按商品排名截取前 K 件。
 
-[从交互历史到推荐列表](docs/recommendation.md) · [比较三种量化方法](docs/quantization.md)
+[从交互历史到推荐列表](docs/recommendation.md) · [比较三种量化方法](docs/quantization.md) · [GRPO 训练与奖励设计](docs/grpo.md)
 
 仓库提供数据处理、商品向量化、码本训练、SID 导出、推荐模型词表扩展和离线计分代码。推荐模型的微调、强化学习和推荐生成脚本尚未公开。
 
