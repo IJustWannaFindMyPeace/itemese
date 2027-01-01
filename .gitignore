@@ -53,3 +53,5 @@
 /baselines/*
 !/baselines/README.md
 !/baselines/run.py
+!/evaluation/reward_counts.csv
+!/evaluation/reward_breakdown.py
