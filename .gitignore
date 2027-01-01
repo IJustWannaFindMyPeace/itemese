@@ -65,3 +65,8 @@
 !/training/sft/samples.py
 !/training/sft/train.py
 !/training/sft/test_sft.py
+!/inference/
+/inference/*
+!/inference/README.md
+!/inference/predict.py
+!/inference/test_predict.py

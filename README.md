@@ -64,7 +64,7 @@ python examples/catalog.py 1 16
 
 ## 复现指南
 
-目前可以构建商品目录、运行混合 SFT、训练两种基线并复算公开指标。Itemese 的 GRPO 训练脚本、推荐生成脚本和模型权重尚未公开。
+目前可以构建商品目录、运行混合 SFT、生成推荐候选并评测，也可以训练两种基线。Itemese 的 GRPO 训练脚本和模型权重尚未公开。
 
 | 任务 | 入口 |
 |---|---|
@@ -72,5 +72,6 @@ python examples/catalog.py 1 16
 | 生成商品向量、训练码本并导出 SID | [环境与运行步骤](encoding/README.md) |
 | 注册 SID token 并扩展 Qwen 词表 | [词表扩展](modeling/README.md) |
 | 运行四项任务的混合监督微调 | [单卡训练、验证与模型导出](training/sft/README.md) |
+| 从本地模型生成候选并计算 HR 与 NDCG | [约束束搜索与商品级评测](inference/README.md) |
 | 训练和验证 SASRec、TIGER | [依赖、模型选择与验证结果](baselines/README.md) |
 | 使用汇总计数复算结果 | [验证集奖励对照](docs/grpo.md#复算奖励对比) · [独立测试集](docs/results.md#评测与复算) |
