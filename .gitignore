@@ -49,3 +49,7 @@
 !/.github/workflows/
 /.github/workflows/*
 !/.github/workflows/checks.yml
+!/baselines/
+/baselines/*
+!/baselines/README.md
+!/baselines/run.py
