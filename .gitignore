@@ -70,3 +70,10 @@
 !/inference/README.md
 !/inference/predict.py
 !/inference/test_predict.py
+!/training/grpo/
+/training/grpo/*
+!/training/grpo/README.md
+!/training/grpo/samples.py
+!/training/grpo/objective.py
+!/training/grpo/train.py
+!/training/grpo/test_grpo.py
