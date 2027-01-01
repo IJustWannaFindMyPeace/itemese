@@ -56,3 +56,12 @@
 !/evaluation/reward_counts.csv
 !/evaluation/reward_breakdown.py
 !/docs/results.md
+!/training/
+/training/*
+!/training/sft/
+/training/sft/*
+!/training/sft/LICENSE
+!/training/sft/README.md
+!/training/sft/samples.py
+!/training/sft/train.py
+!/training/sft/test_sft.py
