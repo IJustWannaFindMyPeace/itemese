@@ -38,6 +38,11 @@ SASRec 搜索 3 个学习率（0.01、0.001、0.0001）和 5 个权重衰减值�
 
 使用 CUDA 版 PyTorch 和 [编码环境](../encoding/requirements.txt) 中的 NumPy、Transformers。记录结果时使用 PyTorch 2.14.1+cu130 和 Transformers 4.57.1。重新训练码本可能改变 SID，硬件、依赖和随机性也会影响结果。
 
+脚本会打印 SID 映射的 SHA256。复核表中结果时，在训练或回放命令末尾加上 `--check-index`，映射不一致时会在加载样本前停止。使用自行训练的码本时可省略该选项。
+
+- 原实验映射 SHA256 为 `b83bbfe3b426011bcb534c9a6e427f338ed9ec35554179030864ef8c36f20c6d`。计算前按键排序并去除 JSON 格式空白，换行和缩进不影响结果。
+- 原始 `index.json` 文件的 SHA256 为 `6f84c12158c8cd02b75264d06e93612be6652b0a4729cf20c4b3731a6006f62d`，仅用于逐字节比对。
+
 ```bash
 python baselines/run.py tiger
 ```

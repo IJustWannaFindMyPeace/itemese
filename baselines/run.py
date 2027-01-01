@@ -2,13 +2,29 @@
 
 import ast
 import csv
+import hashlib
 import json
 from pathlib import Path
 import torch
 
 
-def load_data(data, index):
+REFERENCE_SID_SHA256 = (
+    "b83bbfe3b426011bcb534c9a6e427f338ed9ec35554179030864ef8c36f20c6d"
+)
+
+
+def read_index(index, check_index):
     idx = json.loads(index.read_bytes())
+    canonical = json.dumps(idx, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    digest = hashlib.sha256(canonical).hexdigest()
+    print(f"SID mapping SHA256: {digest}")
+    if check_index and digest != REFERENCE_SID_SHA256:
+        raise ValueError("SID mapping differs from the published Industrial experiment")
+    return idx
+
+
+def load_data(data, index, check_index):
+    idx = read_index(index, check_index)
     n = len(idx)
     if n != 3686 or any(len(v) != 3 for v in idx.values()):
         raise ValueError("Expected 3,686 three-token SIDs")
@@ -29,11 +45,11 @@ def load_data(data, index):
                 y.append(t)
         return torch.tensor(x, device="cuda"), torch.tensor(y, device="cuda")
 
-    X, Y = read("train")
-    V, W = read("valid")
-    if (len(X), len(V)) != (36259, 4532):
+    train_histories, train_targets = read("train")
+    valid_histories, valid_targets = read("valid")
+    if (len(train_histories), len(valid_histories)) != (36259, 4532):
         raise ValueError("Unexpected Industrial split")
-    return X, Y, V, W, idx
+    return train_histories, train_targets, valid_histories, valid_targets, idx
 
 
 def evaluate(pred, targets):
@@ -68,16 +84,22 @@ if __name__ == "__main__":
     parser.add_argument(
         "--verify", type=Path, help="Replay a trusted local best.pt without training"
     )
+    parser.add_argument(
+        "--check-index",
+        action="store_true",
+        help="Require the original Industrial SID mapping",
+    )
     args = parser.parse_args()
-    X, Y, V, W, idx = load_data(args.data, args.index)
-    N = len(idx)
+    train_histories, train_targets, valid_histories, valid_targets, idx = load_data(
+        args.data, args.index, args.check_index
+    )
+    num_items = len(idx)
     dev = "cuda"
     out = args.out
     out.mkdir(exist_ok=True, parents=True)
     if args.model == "sasrec":
         import random
         import numpy as np
-        import hashlib
         from torch import nn
 
         src = args.source
@@ -110,34 +132,39 @@ if __name__ == "__main__":
         SASRec = scope["SASRec"]
         p = out / "mini-sasrec"
 
-        assert X.size(1) == V.size(1) == 10
-        L = (X != N).sum(1)
+        assert train_histories.size(1) == valid_histories.size(1) == 10
+        train_lengths = (train_histories != num_items).sum(1)
 
         @torch.no_grad()
         def predict(model):
             model.eval()
             scores = torch.cat(
-                [model.forward_eval(x, (x != N).sum(1)) for x in V.split(256)]
+                [
+                    model.forward_eval(x, (x != num_items).sum(1))
+                    for x in valid_histories.split(256)
+                ]
             )
             assert scores.shape == (4532, 3686) and torch.isfinite(scores).all()
             pred = scores.argsort(dim=1).flip(1)[:, :20]
-            return pred.cpu(), evaluate(pred, W)
+            return pred.cpu(), evaluate(pred, valid_targets)
 
         def trial(lr, wd):
             torch.manual_seed(1)
             np.random.seed(1)
             random.seed(1)
-            model = SASRec(32, N, 10, 0.3, dev).to(dev)
+            model = SASRec(32, num_items, 10, 0.3, dev).to(dev)
             opt = torch.optim.Adam(model.parameters(), lr=lr, weight_decay=wd)
             best = -1
             for epoch in range(1, 501):
                 model.train()
-                for i in torch.randperm(len(X), device=dev).split(1024):
-                    y = Y[i]
-                    neg = torch.randint(N - 1, y.shape, device=dev)
+                for i in torch.randperm(len(train_histories), device=dev).split(1024):
+                    y = train_targets[i]
+                    neg = torch.randint(num_items - 1, y.shape, device=dev)
                     neg = neg + (neg >= y)
                     opt.zero_grad(set_to_none=True)
-                    scores = model(X[i], L[i]).gather(1, torch.stack((y, neg), 1))
+                    scores = model(train_histories[i], train_lengths[i]).gather(
+                        1, torch.stack((y, neg), 1)
+                    )
                     loss = nn.functional.binary_cross_entropy_with_logits(
                         scores, torch.tensor([1.0, 0.0], device=dev).expand_as(scores)
                     )
@@ -172,7 +199,7 @@ if __name__ == "__main__":
                         torch.save(run, p / "temp.pt")
                         (p / "temp.pt").replace(p / "best.pt")
         checkpoint = args.verify or p / "best.pt"
-        model = SASRec(32, N, 10, 0.3, dev).to(dev)
+        model = SASRec(32, num_items, 10, 0.3, dev).to(dev)
 
         def replay():
             return predict(model)
@@ -186,12 +213,13 @@ if __name__ == "__main__":
         tokens = sorted({token for sid in idx.values() for token in sid})
         ids = {token: i + 1 for i, token in enumerate(tokens)}
         codes = torch.tensor(
-            [[ids[t] for t in idx[str(i)]] for i in range(N)] + [[0] * 3], device=dev
+            [[ids[t] for t in idx[str(i)]] for i in range(num_items)] + [[0] * 3],
+            device=dev,
         )
         vocab = len(tokens) + 2
         eos = vocab - 1
         cat = defaultdict(list)
-        for i in range(N):
+        for i in range(num_items):
             cat[tuple(codes[i].tolist())].append(i)
 
         class Tiger(nn.Module):
@@ -294,9 +322,9 @@ if __name__ == "__main__":
             for epoch in range(1, epochs + 1):
                 model.train()
                 total = 0
-                for i in torch.randperm(len(X), device=dev).split(bs):
+                for i in torch.randperm(len(train_histories), device=dev).split(bs):
                     opt.zero_grad(set_to_none=True)
-                    loss = model.loss(X[i], Y[i])
+                    loss = model.loss(train_histories[i], train_targets[i])
                     loss.backward()
                     nn.utils.clip_grad_norm_(
                         model.parameters(), 1.0, error_if_nonfinite=True
@@ -307,11 +335,11 @@ if __name__ == "__main__":
                     continue
                 model.eval()
                 with torch.no_grad():
-                    pred = torch.cat([model.rank(x) for x in V.split(64)])
-                    scores = evaluate(pred, W)
+                    pred = torch.cat([model.rank(x) for x in valid_histories.split(64)])
+                    scores = evaluate(pred, valid_targets)
                 record = dict(
                     epoch=epoch,
-                    loss=float(total / len(X)),
+                    loss=float(total / len(train_histories)),
                     **scores,
                     seconds=round(time.time() - start, 1),
                 )
@@ -349,8 +377,8 @@ if __name__ == "__main__":
 
         @torch.no_grad()
         def replay():
-            pred = torch.cat([model.rank(x) for x in V.split(64)])
-            return pred.cpu(), evaluate(pred, W)
+            pred = torch.cat([model.rank(x) for x in valid_histories.split(64)])
+            return pred.cpu(), evaluate(pred, valid_targets)
 
     run = torch.load(checkpoint, map_location="cpu", weights_only=True)
     model.load_state_dict(run["state"])
