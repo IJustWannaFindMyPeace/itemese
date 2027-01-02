@@ -64,7 +64,9 @@ python examples/catalog.py 1 16
 
 ## 复现指南
 
-仓库提供商品编码、混合 SFT、单卡 GRPO、候选生成与评测代码，以及两种基线的训练入口。模型权重和逐条预测未公开。GRPO 公开实现的验证范围见[训练说明](training/grpo/README.md#验证范围)。
+仓库提供 RQ-VAE 商品编码、混合 SFT、单卡 GRPO、候选生成与评测代码，以及两种基线的训练入口。模型权重和逐条预测未公开。GRPO 公开实现的验证范围见[训练说明](training/grpo/README.md#验证范围)。
+
+**消融实验范围**　现有命令支持切换 ACC 与 Ranking 奖励。[量化对比](docs/quantization.md)中的 RQ-K-means 和 Constrained RQ-K-means 暂无公开训练入口。SFT 和 GRPO 默认均启用语义对齐，暂不支持通过命令行分别关闭。
 
 | 任务 | 入口 |
 |---|---|
@@ -81,4 +83,4 @@ python examples/catalog.py 1 16
 
 Itemese 的自有代码采用 [Apache License 2.0](LICENSE)。第三方代码、数据集和预训练模型受各自的许可或使用条款约束。
 
-部分英文提示模板改编自 [MiniOneRec](https://github.com/AkaliKong/MiniOneRec/tree/0cbd94de9ea58c59a6b05d4d1dbda7edf8d5b3b1)，仓库保留了[上游许可证](training/sft/LICENSE)。具体来源与改动见 [SFT](training/sft/README.md)、[GRPO](training/grpo/README.md) 和[推理](inference/README.md)说明。
+第三方代码与提示模板的来源、改动及许可见 [SFT](training/sft/README.md)、[GRPO](training/grpo/README.md)、[推理](inference/README.md)和[基线](baselines/README.md)文档。

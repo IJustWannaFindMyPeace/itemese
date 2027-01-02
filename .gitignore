@@ -1,10 +1,12 @@
 /*
 !/.gitignore
 !/README.md
+!/LICENSE
 !/assets/
 /assets/*
 !/assets/cover.png
 !/assets/architecture.svg
+!/assets/grpo.svg
 !/catalog/
 /catalog/*
 !/catalog/industrial.csv
@@ -14,6 +16,9 @@
 !/docs/
 /docs/*
 !/docs/dataset.md
+!/docs/grpo.md
+!/docs/quantization.md
+!/docs/recommendation.md
 !/preprocessing/
 /preprocessing/*
 !/preprocessing/prepare.py
