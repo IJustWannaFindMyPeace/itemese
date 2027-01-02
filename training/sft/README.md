@@ -39,6 +39,14 @@ python -m training.sft.train --data data/with-sid --index data/sid/index.json --
 
 `runs/mixed-sft/best/` 包含选中的模型和分词器。原实验选中第 390 步，此入口按当前运行的验证损失选点，不固定步数。重新生成商品编码或更换训练环境时，结果可能不同。
 
+## 商品映射校验
+
+SFT 首次训练时，将按商品编号排列的 ASIN 和三段 SID 一起计算为 SHA-256 指纹，写入检查点的 `config.json`（`itemese_catalog_sha256`）。索引的 JSON 键顺序和缩进不影响该指纹。GRPO 导出时保留同一指纹。
+
+GRPO 和推理在加载权重前核对指纹。即使两个目录使用完全相同的 token，交换两件商品的 SID 也会导致校验失败。请同时使用训练时的 `items.csv`、`index.json`、`index.meta.json` 和配套模型。
+
+只有 SFT 起始模型允许缺少指纹。旧版已训练模型缺少指纹时，GRPO 和推理会停止。迁移前须从原训练记录确认商品顺序与 SID 映射，再用原始数据和索引调用 `preprocessing.identity.catalog_digest`，将结果写入模型副本的配置。仅凭当前词表无法确定旧模型使用的映射。
+
 ## 离线检查
 
 安装上述依赖后运行以下命令。测试在 CPU 上构造随机初始化的小型 Qwen2，无需下载预训练权重。

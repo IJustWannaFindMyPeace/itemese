@@ -11,7 +11,7 @@ from tokenizers import Tokenizer, models, pre_tokenizers
 from transformers import AutoModelForCausalLM, PreTrainedTokenizerFast, Qwen2Config, Qwen2ForCausalLM
 
 from modeling.sid_tokens import register
-from preprocessing.identity import fingerprint
+from preprocessing.identity import catalog_digest, fingerprint
 from training.grpo.objective import advantages, objective, rewards, sync_reference
 from training.grpo.samples import tasks
 from training.grpo.train import train
@@ -86,6 +86,13 @@ class GroupTest(unittest.TestCase):
                                  tie_word_embeddings=True, eos_token_id=1, bos_token_id=None)
             net = Qwen2ForCausalLM(config)
             register(net, tok, mapping)
+            swapped = {"0": mapping["1"], "1": mapping["0"]}
+            net.config.itemese_catalog_sha256 = catalog_digest(root, swapped)
+            net.config.save_pretrained(root / "start")
+            with self.assertRaisesRegex(ValueError, "Checkpoint SID mapping"):
+                train(root, index, root / "start", root / "bad", cpu=True)
+            self.assertFalse((root / "bad").exists())
+            net.config.itemese_catalog_sha256 = catalog_digest(root, mapping)
             net.save_pretrained(root / "start")
             tok.save_pretrained(root / "start")
             for mode in ("acc", "ranking"):
@@ -94,4 +101,5 @@ class GroupTest(unittest.TestCase):
                               epochs=1, group_size=2, accumulation=3, sync_steps=2)
                 self.assertEqual(steps, 3)
                 saved = AutoModelForCausalLM.from_pretrained(out / "final")
+                self.assertEqual(saved.config.itemese_catalog_sha256, net.config.itemese_catalog_sha256)
                 self.assertFalse(torch.equal(saved.model.embed_tokens.weight, net.model.embed_tokens.weight))

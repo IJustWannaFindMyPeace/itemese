@@ -2,6 +2,8 @@
 
 从仓库根目录运行。使用[混合 SFT](../training/sft/README.md)的环境和输出，或使用与商品目录匹配的本地 Qwen 检查点。默认在单张支持 BF16 的 CUDA 卡上运行，`--cpu` 使用 FP32，适合小规模检查。
 
+加载权重前会核对模型与商品目录的 SID 映射。缺少指纹的旧模型请先查看[商品映射校验](../training/sft/README.md#商品映射校验)。
+
 ## 生成与计分
 
 输入目录应包含[预处理](../preprocessing/README.md)生成的 `items.csv` 和带 SID 的 `valid.csv`。模型与分词器放在同一目录，使用训练时的 `index.json` 和 `index.meta.json`。程序从索引直接构建合法前缀，无需另外导出标题文件。

@@ -2,6 +2,7 @@
 import argparse
 from pathlib import Path
 
+from preprocessing.identity import catalog_digest, check_checkpoint
 from .samples import check_tokens, encode, tasks
 
 
@@ -18,6 +19,8 @@ def run(data, index, model, out, *, micro_batch=16, accumulation=64, epochs=10,
         raise RuntimeError("Use a BF16-capable CUDA device or --cpu for small tests")
     set_seed(42)
     mapping, groups, valid = tasks(data, index)
+    digest = catalog_digest(data, mapping)
+    check_checkpoint(model, digest, initial=True)
     tokenizer = AutoTokenizer.from_pretrained(model)
     check_tokens(tokenizer, mapping)
     tokenizer.pad_token = tokenizer.eos_token
@@ -37,6 +40,7 @@ def run(data, index, model, out, *, micro_batch=16, accumulation=64, epochs=10,
         model, dtype=torch.float32 if cpu else torch.bfloat16)
     if network.get_input_embeddings().num_embeddings < len(tokenizer):
         raise ValueError("Embedding table does not cover the SID vocabulary")
+    network.config.itemese_catalog_sha256 = digest
     network.config.use_cache = False
     args = TrainingArguments(
         output_dir=str(out), use_cpu=cpu, bf16=not cpu, seed=42,

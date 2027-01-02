@@ -10,6 +10,7 @@ from transformers import (AutoModelForCausalLM, AutoTokenizer, GenerationConfig,
                           get_cosine_schedule_with_warmup, set_seed)
 
 from inference.predict import Catalog
+from preprocessing.identity import catalog_digest, check_checkpoint
 from .objective import objective, rewards, sync_reference, token_logps
 from .samples import tasks
 
@@ -41,6 +42,7 @@ def train(data, index, model, out, reward="acc", cpu=False, *, epochs=2, group_s
         raise RuntimeError("A BF16 CUDA device is required for full training")
     set_seed(42)
     mapping, groups = tasks(data, index)
+    check_checkpoint(model, catalog_digest(data, mapping))
     print("Training rows:", {key: len(value) for key, value in groups.items()})
     rows = [pair for group in groups.values() for pair in group]
     np.random.default_rng(42).shuffle(rows)

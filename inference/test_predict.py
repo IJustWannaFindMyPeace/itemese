@@ -13,7 +13,7 @@ from transformers import PreTrainedTokenizerFast, Qwen2Config, Qwen2ForCausalLM
 from evaluation.ranking import evaluate
 from inference.predict import Catalog, predict
 from modeling.sid_tokens import register
-from preprocessing.identity import fingerprint
+from preprocessing.identity import catalog_digest, fingerprint
 
 
 class PredictionTest(unittest.TestCase):
@@ -43,7 +43,6 @@ class PredictionTest(unittest.TestCase):
 
     def test_same_history_different_labels(self):
         d = self.root
-        self.model.save_pretrained(d / "model")
         self.tok.save_pretrained(d / "model")
         index = d / "index.json"
         index.write_text(json.dumps(self.mapping))
@@ -55,6 +54,15 @@ class PredictionTest(unittest.TestCase):
             writer = csv.writer(stream)
             writer.writerow(["item_id", "asin"])
             writer.writerows((i, i) for i in self.mapping)
+        swapped = dict(self.mapping)
+        swapped["0"], swapped["1"] = swapped["1"], swapped["0"]
+        self.model.config.itemese_catalog_sha256 = catalog_digest(d, swapped)
+        self.model.config.save_pretrained(d / "model")
+        with self.assertRaisesRegex(ValueError, "Checkpoint SID mapping"):
+            predict(d, index, d / "model", d / "bad.json", width=10, cpu=True)
+        self.assertFalse((d / "bad.json").exists())
+        self.model.config.itemese_catalog_sha256 = catalog_digest(d, self.mapping)
+        self.model.save_pretrained(d / "model")
         codes = ["".join(row) for row in self.mapping.values()]
         targets = []
         for i, ids in enumerate([[1], [1], [2, 3]]):

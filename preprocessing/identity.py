@@ -45,5 +45,26 @@ def load_index(path, ids, allow_unverified=False):
                 or meta["sha256"] != hashlib.sha256(data).hexdigest()):
             raise ValueError("Index or item order differs from the export manifest")
     elif not allow_unverified:
-        raise ValueError("Missing index manifest; verify the mapping before using --allow-unverified")
+        raise ValueError(f"Missing index manifest: {sidecar}. Restore the matching file "
+                         "from the same SID export as the index.")
     return mapping
+
+
+def catalog_digest(data, mapping):
+    """Bind item order, ASINs and SID assignments, independent of JSON formatting."""
+    items, _ = read_items(data / "items.csv")
+    validate(mapping, len(items))
+    return fingerprint((row["asin"], mapping[row["item_id"]]) for row in items)
+
+
+def check_checkpoint(model, digest, *, initial=False):
+    """Check before loading weights. Only a fresh SFT starting model may be unbound."""
+    config = json.loads((model / "config.json").read_bytes())
+    if "itemese_catalog_sha256" not in config:
+        if initial:
+            return
+        raise ValueError("Checkpoint lacks itemese_catalog_sha256. Use a bound SFT or GRPO "
+                         "export, or verify the original training catalog before migration.")
+    if config["itemese_catalog_sha256"] != digest:
+        raise ValueError("Checkpoint SID mapping or item order differs from this catalog. "
+                         "Use the index and items.csv from this model's training run.")

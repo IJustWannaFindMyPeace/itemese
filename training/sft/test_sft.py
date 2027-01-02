@@ -7,7 +7,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from preprocessing.identity import fingerprint
+from preprocessing.identity import catalog_digest, fingerprint
 from training.sft.samples import encode, tasks
 from training.sft.train import run
 
@@ -77,6 +77,7 @@ class MixedSFT(unittest.TestCase):
         self.assertEqual(state.best_metric, min(x["eval_loss"] for x in state.log_history
                                                 if "eval_loss" in x))
         saved = AutoModelForCausalLM.from_pretrained(out / "best")
+        self.assertEqual(saved.config.itemese_catalog_sha256, catalog_digest(self.data, self.mapping))
         selected = AutoModelForCausalLM.from_pretrained(state.best_model_checkpoint)
         self.assertFalse(torch.equal(saved.model.embed_tokens.weight, model.model.embed_tokens.weight))
         for a, b in zip(saved.parameters(), selected.parameters()):

@@ -13,7 +13,7 @@ from pathlib import Path
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer, GenerationConfig
 
-from preprocessing.identity import load_index, read_items
+from preprocessing.identity import catalog_digest, check_checkpoint, load_index, read_items
 from training.sft.samples import NEXT, PREFIX, check_tokens
 
 
@@ -91,6 +91,7 @@ def predict(data, index, model, out, split="valid", batch_size=4, width=50, cpu=
         raise RuntimeError("Use a BF16-capable CUDA device or --cpu")
     items, _ = read_items(data / "items.csv")
     mapping = load_index(index, [row["asin"] for row in items])
+    check_checkpoint(model, catalog_digest(data, mapping))
     codes = {k: "".join(v) for k, v in mapping.items()}
     with (data / f"{split}.csv").open(encoding="utf-8-sig", newline="") as stream:
         rows = list(csv.DictReader(stream))
