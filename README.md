@@ -79,8 +79,6 @@ python examples/catalog.py 1 16
 | 训练和验证 SASRec、TIGER | [依赖、模型选择与验证结果](baselines/README.md) |
 | 使用汇总计数复算结果 | [验证集奖励对照](docs/grpo.md#复算奖励对比) · [独立测试集](docs/results.md#评测与复算) |
 
-## 许可与来源
+## 许可证
 
-Itemese 的自有代码采用 [Apache License 2.0](LICENSE)。第三方代码、数据集和预训练模型受各自的许可或使用条款约束。
-
-第三方代码与提示模板的来源、改动及许可见 [SFT](training/sft/README.md)、[GRPO](training/grpo/README.md)、[推理](inference/README.md)和[基线](baselines/README.md)文档。
+Itemese 自有代码采用 [Apache License 2.0](LICENSE)。
