@@ -76,3 +76,9 @@ python examples/catalog.py 1 16
 | 从本地模型生成候选并计算 HR 与 NDCG | [约束束搜索与商品级评测](inference/README.md) |
 | 训练和验证 SASRec、TIGER | [依赖、模型选择与验证结果](baselines/README.md) |
 | 使用汇总计数复算结果 | [验证集奖励对照](docs/grpo.md#复算奖励对比) · [独立测试集](docs/results.md#评测与复算) |
+
+## 许可与来源
+
+Itemese 的自有代码采用 [Apache License 2.0](LICENSE)。第三方代码、数据集和预训练模型受各自的许可或使用条款约束。
+
+部分英文提示模板改编自 [MiniOneRec](https://github.com/AkaliKong/MiniOneRec/tree/0cbd94de9ea58c59a6b05d4d1dbda7edf8d5b3b1)，仓库保留了[上游许可证](training/sft/LICENSE)。具体来源与改动见 [SFT](training/sft/README.md)、[GRPO](training/grpo/README.md) 和[推理](inference/README.md)说明。
